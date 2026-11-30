@@ -1,6 +1,6 @@
 import { colors } from '../theme/colors';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useAuth } from '../auth/AuthContext';
 import { AuthError, LoginFieldErrors } from '../services/auth';
 
@@ -43,7 +43,7 @@ export default function LoginScreen({ onOpenDiagnostics }: LoginScreenProps) {
   return (
     <ScrollView contentContainerStyle={styles.page} contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled">
       <View style={styles.topRow}>
-        <View style={styles.brandMark} accessibilityElementsHidden><Text style={styles.brandMarkText}>✦</Text></View>
+        <Image source={require('../../assets/cleancheck-logo.png')} accessibilityLabel="Clean&Check" style={styles.brandMark} />
         <Pressable accessibilityRole="button" accessibilityLabel="Abrir diagnóstico da API" hitSlop={8} onPress={onOpenDiagnostics} style={({ pressed }) => [styles.settingsButton, pressed && styles.pressed]}><Text style={styles.settingsIcon}>⚙</Text></Pressable>
       </View>
       <View style={styles.heading}>
@@ -68,8 +68,7 @@ export default function LoginScreen({ onOpenDiagnostics }: LoginScreenProps) {
 const styles = StyleSheet.create({
   page: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingTop: 20, paddingBottom: 28, backgroundColor: colors.background },
   topRow: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 },
-  brandMark: { width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.backgroundSecondary },
-  brandMarkText: { color: colors.primary, fontSize: 30, fontWeight: '700' },
+  brandMark: { width: 56, height: 56 },
   settingsButton: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface, elevation: 2, shadowColor: colors.primary, shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } },
   settingsIcon: { color: colors.primary, fontSize: 26 },
   heading: { marginBottom: 22 },
