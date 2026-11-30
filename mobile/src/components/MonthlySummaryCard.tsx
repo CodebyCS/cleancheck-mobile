@@ -1,3 +1,4 @@
+import { colors } from '../theme/colors';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '../auth/AuthContext';
@@ -100,7 +101,7 @@ export default function MonthlySummaryCard({ refreshKey }: MonthlySummaryCardPro
 
       {state.status === 'loading' && (
         <View style={styles.centered} accessibilityLiveRegion="polite">
-          <ActivityIndicator color="#1769E8" />
+          <ActivityIndicator color={colors.primary} />
           <Text style={styles.muted}>A carregar o resumo…</Text>
         </View>
       )}
@@ -192,33 +193,33 @@ export default function MonthlySummaryCard({ refreshKey }: MonthlySummaryCardPro
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: '#FFFFFF', borderRadius: 18, padding: 20, borderWidth: 1, borderColor: '#E5EAF2', marginBottom: 18 },
-  title: { color: '#172B4D', fontSize: 19, fontWeight: '800' },
+  card: { backgroundColor: colors.surface, borderRadius: 18, padding: 20, borderWidth: 1, borderColor: colors.backgroundSecondary, marginBottom: 18 },
+  title: { color: colors.text, fontSize: 19, fontWeight: '800' },
   monthRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12, marginBottom: 14 },
-  monthButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: '#E7F0FF' },
-  monthButtonText: { color: '#1769E8', fontSize: 24, fontWeight: '800', lineHeight: 26 },
-  monthLabel: { color: '#172B4D', fontSize: 16, fontWeight: '700' },
+  monthButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: colors.backgroundSecondary },
+  monthButtonText: { color: colors.primary, fontSize: 24, fontWeight: '800', lineHeight: 26 },
+  monthLabel: { color: colors.text, fontSize: 16, fontWeight: '700' },
   centered: { alignItems: 'center', gap: 10, paddingVertical: 8 },
-  muted: { color: '#53657D', fontSize: 15 },
-  errorText: { color: '#A52323', fontSize: 15, lineHeight: 21 },
-  retryButton: { marginTop: 12, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: '#1769E8' },
-  retryText: { color: '#FFFFFF', fontSize: 15, fontWeight: '800' },
-  totalBox: { backgroundColor: '#F5F8FC', borderRadius: 14, padding: 14, marginBottom: 12 },
-  totalLabel: { color: '#53657D', fontSize: 13, fontWeight: '700' },
-  totalValue: { color: '#172B4D', fontSize: 28, fontWeight: '800', marginTop: 4 },
-  totalParts: { color: '#53657D', fontSize: 13, marginTop: 4 },
-  entry: { borderTopWidth: 1, borderTopColor: '#E5EAF2', paddingVertical: 12 },
+  muted: { color: colors.textSecondary, fontSize: 15 },
+  errorText: { color: colors.error, fontSize: 15, lineHeight: 21 },
+  retryButton: { marginTop: 12, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: colors.support },
+  retryText: { color: colors.surface, fontSize: 15, fontWeight: '800' },
+  totalBox: { backgroundColor: colors.background, borderRadius: 14, padding: 14, marginBottom: 12 },
+  totalLabel: { color: colors.textSecondary, fontSize: 13, fontWeight: '700' },
+  totalValue: { color: colors.text, fontSize: 28, fontWeight: '800', marginTop: 4 },
+  totalParts: { color: colors.textSecondary, fontSize: 13, marginTop: 4 },
+  entry: { borderTopWidth: 1, borderTopColor: colors.backgroundSecondary, paddingVertical: 12 },
   entryRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   entryText: { flex: 1 },
-  entryTitle: { color: '#172B4D', fontSize: 15, fontWeight: '700' },
-  entryMeta: { color: '#53657D', fontSize: 13, marginTop: 3 },
+  entryTitle: { color: colors.text, fontSize: 15, fontWeight: '700' },
+  entryMeta: { color: colors.textSecondary, fontSize: 13, marginTop: 3 },
   entryAmounts: { alignItems: 'flex-end' },
-  entryAmount: { color: '#172B4D', fontSize: 15, fontWeight: '800' },
-  entryAdjusted: { color: '#B45309', fontSize: 12, fontWeight: '700', marginTop: 3 },
-  adjustment: { marginTop: 8, padding: 10, borderRadius: 10, backgroundColor: '#FFF8EB' },
-  adjustmentAmount: { color: '#B45309', fontSize: 13, fontWeight: '800' },
-  adjustmentReason: { color: '#53657D', fontSize: 13, marginTop: 2, lineHeight: 18 },
-  note: { color: '#8290A3', fontSize: 12, lineHeight: 17, marginTop: 12 },
+  entryAmount: { color: colors.text, fontSize: 15, fontWeight: '800' },
+  entryAdjusted: { color: colors.warning, fontSize: 12, fontWeight: '700', marginTop: 3 },
+  adjustment: { marginTop: 8, padding: 10, borderRadius: 10, backgroundColor: colors.warningBackground },
+  adjustmentAmount: { color: colors.warning, fontSize: 13, fontWeight: '800' },
+  adjustmentReason: { color: colors.textSecondary, fontSize: 13, marginTop: 2, lineHeight: 18 },
+  note: { color: colors.textMuted, fontSize: 12, lineHeight: 17, marginTop: 12 },
   disabled: { opacity: 0.4 },
   pressed: { opacity: 0.7 },
 });

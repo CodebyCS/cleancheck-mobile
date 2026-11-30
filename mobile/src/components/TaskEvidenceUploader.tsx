@@ -1,3 +1,4 @@
+import { colors } from '../theme/colors';
 import { useState } from 'react'
 import {
   ActivityIndicator,
@@ -133,7 +134,7 @@ export default function TaskEvidenceUploader({
         ]}
       >
         {uploading ? (
-          <ActivityIndicator color="#1769E8" />
+          <ActivityIndicator color={colors.primary} />
         ) : (
           <Text style={styles.buttonText}>Tirar foto ou gravar vídeo</Text>
         )}
@@ -169,30 +170,30 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 12,
     borderWidth: 1.5,
-    borderColor: '#1769E8',
+    borderColor: colors.primary,
     paddingHorizontal: 12,
   },
   buttonDisabled: {
     opacity: 0.6,
   },
   buttonText: {
-    color: '#1769E8',
+    color: colors.primary,
     fontSize: 14,
     fontWeight: '800',
   },
-  phase: { color: '#53657D', fontSize: 13, fontWeight: '800' },
+  phase: { color: colors.textSecondary, fontSize: 13, fontWeight: '800' },
   libraryButton: { minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 12, paddingHorizontal: 12 },
-  libraryButtonText: { color: '#1769E8', fontSize: 14, fontWeight: '700' },
-  settingsLink: { color: '#1769E8', fontSize: 14, fontWeight: '700', textDecorationLine: 'underline' },
+  libraryButtonText: { color: colors.support, fontSize: 14, fontWeight: '700' },
+  settingsLink: { color: colors.support, fontSize: 14, fontWeight: '700', textDecorationLine: 'underline' },
   pressed: {
     opacity: 0.75,
   },
   success: {
-    color: '#146B3A',
+    color: colors.success,
     fontSize: 14,
   },
   error: {
-    color: '#A52323',
+    color: colors.error,
     fontSize: 14,
   },
 })

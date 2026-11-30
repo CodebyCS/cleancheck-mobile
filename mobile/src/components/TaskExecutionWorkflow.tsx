@@ -1,3 +1,4 @@
+import { colors } from '../theme/colors';
 import { useEffect, useState } from 'react'
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 import TaskEvidenceUploader from './TaskEvidenceUploader'
@@ -249,7 +250,7 @@ export default function TaskExecutionWorkflow({ taskId, userId, authenticatedFet
   const checkoutPending = Boolean(pending['checkout-inspection'])
   const executionSaved = savedExecutionId !== null && !executionPending
 
-  if (loading) return <View style={styles.card}><ActivityIndicator color="#1769E8" /><Text style={styles.copy}>A recuperar envios pendentes...</Text></View>
+  if (loading) return <View style={styles.card}><ActivityIndicator color={colors.primary} /><Text style={styles.copy}>A recuperar envios pendentes...</Text></View>
 
   return (
     <View style={styles.card}>
@@ -263,7 +264,7 @@ export default function TaskExecutionWorkflow({ taskId, userId, authenticatedFet
 
       <Text style={styles.section}>{taskType === 'checkin_inspection' ? 'Checklist da inspeção' : 'Checklist da tarefa'}</Text>
       {checklistLoading
-        ? <View style={styles.inlineState}><ActivityIndicator color="#1769E8" /><Text style={styles.copy}>A carregar checklist da tarefa...</Text></View>
+        ? <View style={styles.inlineState}><ActivityIndicator color={colors.primary} /><Text style={styles.copy}>A carregar checklist da tarefa...</Text></View>
         : checklistError !== '' && checklist === null
           ? <View style={styles.inlineState}><Text accessibilityRole="alert" style={styles.error}>{checklistError}</Text><Pressable accessibilityRole="button" onPress={() => void refreshChecklist()} style={styles.retryButton}><Text style={styles.retryText}>Tentar carregar novamente</Text></Pressable></View>
           : checklist === null
@@ -315,21 +316,21 @@ export default function TaskExecutionWorkflow({ taskId, userId, authenticatedFet
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: '#FFF', borderRadius: 18, padding: 17, marginTop: 16, gap: 10, borderWidth: 1, borderColor: '#E5EAF2' },
-  title: { color: '#172B4D', fontSize: 18, fontWeight: '800' },
-  section: { color: '#53657D', fontSize: 13, fontWeight: '800', marginTop: 10 },
-  copy: { color: '#53657D', fontSize: 13, lineHeight: 19 },
+  card: { backgroundColor: colors.surface, borderRadius: 18, padding: 17, marginTop: 16, gap: 10, borderWidth: 1, borderColor: colors.backgroundSecondary },
+  title: { color: colors.text, fontSize: 18, fontWeight: '800' },
+  section: { color: colors.textSecondary, fontSize: 13, fontWeight: '800', marginTop: 10 },
+  copy: { color: colors.textSecondary, fontSize: 13, lineHeight: 19 },
   inlineState: { gap: 10, alignItems: 'flex-start' },
   checkRow: { flexDirection: 'row', gap: 10, alignItems: 'center', paddingVertical: 5 },
-  checkbox: { color: '#1769E8', fontSize: 22, width: 28 },
-  item: { flex: 1, color: '#26364B', fontSize: 14, lineHeight: 19 },
-  input: { minHeight: 90, borderWidth: 1, borderColor: '#D4DCE8', borderRadius: 12, padding: 12, color: '#26364B', fontSize: 15 },
-  pending: { color: '#8A5700', backgroundColor: '#FFF5D9', borderRadius: 10, padding: 10, fontSize: 13, lineHeight: 19 },
-  button: { minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: '#1769E8', paddingHorizontal: 12 },
+  checkbox: { color: colors.primary, fontSize: 22, width: 28 },
+  item: { flex: 1, color: colors.text, fontSize: 14, lineHeight: 19 },
+  input: { minHeight: 90, borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 12, color: colors.text, fontSize: 15 },
+  pending: { color: colors.warning, backgroundColor: colors.warningBackground, borderRadius: 10, padding: 10, fontSize: 13, lineHeight: 19 },
+  button: { minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: colors.support, paddingHorizontal: 12 },
   disabled: { opacity: 0.55 },
-  retryButton: { minHeight: 40, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: '#1769E8' },
-  retryText: { color: '#1769E8', fontSize: 12, fontWeight: '700' },
-  buttonText: { color: '#FFF', fontWeight: '800', textAlign: 'center' },
-  success: { color: '#146B3A', fontSize: 14 },
-  error: { color: '#A52323', fontSize: 14, lineHeight: 20 },
+  retryButton: { minHeight: 40, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: colors.support },
+  retryText: { color: colors.support, fontSize: 12, fontWeight: '700' },
+  buttonText: { color: colors.surface, fontWeight: '800', textAlign: 'center' },
+  success: { color: colors.success, fontSize: 14 },
+  error: { color: colors.error, fontSize: 14, lineHeight: 20 },
 })

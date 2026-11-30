@@ -1,3 +1,4 @@
+import { colors } from '../theme/colors';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { AuthenticatedFetch } from '../services/tasks';
@@ -99,7 +100,7 @@ function NoticeCard({ notice, busy, onOpenTask, onMarkRead }: NoticeCardProps) {
         <Text style={styles.unavailable}>A tarefa já não está disponível para a tua conta.</Text>
       )}
       {busy ? (
-        <ActivityIndicator color="#1769E8" style={styles.busy} />
+        <ActivityIndicator color={colors.primary} style={styles.busy} />
       ) : (
         <View style={styles.actions}>
           {canOpenTask && (
@@ -246,7 +247,7 @@ export default function NoticesScreen({ authenticatedFetch, onOpenTask }: Notice
       {actionError && <Text style={[styles.error, styles.banner]} accessibilityLiveRegion="polite">{actionError}</Text>}
 
       {loading ? (
-        <View style={styles.stateCard}><ActivityIndicator color="#1769E8" /><Text style={styles.stateText}>A carregar avisos...</Text></View>
+        <View style={styles.stateCard}><ActivityIndicator color={colors.primary} /><Text style={styles.stateText}>A carregar avisos...</Text></View>
       ) : error && notices.length === 0 ? (
         <View style={styles.stateCard}><Text style={styles.error}>{error}</Text><Pressable accessibilityRole="button" onPress={pullToRefresh}><Text style={styles.action}>Tentar novamente</Text></Pressable></View>
       ) : notices.length === 0 ? (
@@ -265,7 +266,7 @@ export default function NoticesScreen({ authenticatedFetch, onOpenTask }: Notice
           ))}
           {page < lastPage && (
             <Pressable accessibilityRole="button" disabled={loadingMore} onPress={() => void loadMore()} style={styles.moreButton}>
-              {loadingMore ? <ActivityIndicator color="#1769E8" /> : <Text style={styles.action}>Ver mais avisos</Text>}
+              {loadingMore ? <ActivityIndicator color={colors.primary} /> : <Text style={styles.action}>Ver mais avisos</Text>}
             </Pressable>
           )}
         </>
@@ -275,33 +276,33 @@ export default function NoticesScreen({ authenticatedFetch, onOpenTask }: Notice
 }
 
 const styles = StyleSheet.create({
-  nextStep: { color: '#172B4D', fontSize: 14, fontWeight: '700', lineHeight: 20, marginTop: 8 },
-  page: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 28, paddingBottom: 112, backgroundColor: '#F5F8FC' },
+  nextStep: { color: colors.text, fontSize: 14, fontWeight: '700', lineHeight: 20, marginTop: 8 },
+  page: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 28, paddingBottom: 112, backgroundColor: colors.background },
   header: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 20 },
-  brand: { color: '#1769E8', fontSize: 17, fontWeight: '700', marginBottom: 5 },
-  title: { color: '#172B4D', fontSize: 30, fontWeight: '800' },
-  summary: { color: '#53657D', fontSize: 14, marginTop: 4 },
+  brand: { color: colors.primary, fontSize: 17, fontWeight: '700', marginBottom: 5 },
+  title: { color: colors.text, fontSize: 30, fontWeight: '800' },
+  summary: { color: colors.textSecondary, fontSize: 14, marginTop: 4 },
   refreshButton: { paddingHorizontal: 8, paddingVertical: 7 },
-  refreshText: { color: '#1769E8', fontSize: 14, fontWeight: '800' },
-  card: { backgroundColor: '#FFFFFF', borderRadius: 18, padding: 18, marginBottom: 14, borderWidth: 1, borderColor: '#E5EAF2' },
-  cardUnread: { borderColor: '#1769E8', borderWidth: 1.5 },
+  refreshText: { color: colors.support, fontSize: 14, fontWeight: '800' },
+  card: { backgroundColor: colors.surface, borderRadius: 18, padding: 18, marginBottom: 14, borderWidth: 1, borderColor: colors.backgroundSecondary },
+  cardUnread: { borderColor: colors.primary, borderWidth: 1.5 },
   cardHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10 },
-  cardTitle: { flex: 1, color: '#172B4D', fontSize: 17, fontWeight: '800' },
-  unread: { color: '#1769E8', fontSize: 11, fontWeight: '800' },
-  property: { color: '#26364B', fontSize: 15, fontWeight: '700', marginTop: 10 },
-  message: { color: '#53657D', fontSize: 14, lineHeight: 20, marginTop: 6 },
-  timestamp: { color: '#8290A3', fontSize: 12, marginTop: 8 },
-  unavailable: { color: '#53657D', fontSize: 13, lineHeight: 19, marginTop: 14 },
+  cardTitle: { flex: 1, color: colors.text, fontSize: 17, fontWeight: '800' },
+  unread: { color: colors.primary, fontSize: 11, fontWeight: '800' },
+  property: { color: colors.text, fontSize: 15, fontWeight: '700', marginTop: 10 },
+  message: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, marginTop: 6 },
+  timestamp: { color: colors.textMuted, fontSize: 12, marginTop: 8 },
+  unavailable: { color: colors.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 14 },
   actions: { flexDirection: 'row', gap: 18 },
   busy: { alignSelf: 'flex-start', marginTop: 14 },
   openButton: { alignSelf: 'flex-start', marginTop: 14 },
-  openText: { color: '#1769E8', fontSize: 14, fontWeight: '800' },
+  openText: { color: colors.support, fontSize: 14, fontWeight: '800' },
   moreButton: { alignItems: 'center', paddingVertical: 14 },
-  stateCard: { alignItems: 'flex-start', gap: 12, backgroundColor: '#FFFFFF', borderRadius: 18, padding: 22 },
-  stateText: { color: '#53657D', fontSize: 15, lineHeight: 21 },
-  error: { color: '#A52323', fontSize: 15, lineHeight: 21 },
+  stateCard: { alignItems: 'flex-start', gap: 12, backgroundColor: colors.surface, borderRadius: 18, padding: 22 },
+  stateText: { color: colors.textSecondary, fontSize: 15, lineHeight: 21 },
+  error: { color: colors.error, fontSize: 15, lineHeight: 21 },
   banner: { marginBottom: 12 },
-  action: { color: '#1769E8', fontSize: 14, fontWeight: '800' },
-  emptyTitle: { color: '#172B4D', fontSize: 18, fontWeight: '800' },
+  action: { color: colors.support, fontSize: 14, fontWeight: '800' },
+  emptyTitle: { color: colors.text, fontSize: 18, fontWeight: '800' },
   pressed: { opacity: 0.7 },
 });
