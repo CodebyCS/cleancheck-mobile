@@ -1,3 +1,4 @@
+import { colors } from '../theme/colors';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '../auth/AuthContext';
@@ -87,7 +88,7 @@ export default function HomeScreen() {
       <View style={styles.detailState}>
         <Pressable accessibilityRole="button" onPress={backToTasks}><Text style={styles.back}>‹ {backLabel}</Text></Pressable>
         {detailLoading
-          ? <ActivityIndicator color="#1769E8" size="large" />
+          ? <ActivityIndicator color={colors.primary} size="large" />
           : <><Text style={styles.error}>{detailError}</Text><Pressable accessibilityRole="button" onPress={() => void openTask(selectedTaskId)}><Text style={styles.back}>Tentar novamente</Text></Pressable></>}
       </View>
     );
@@ -105,8 +106,8 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F5F8FC' },
-  detailState: { flex: 1, padding: 20, gap: 25, backgroundColor: '#F5F8FC' },
-  back: { color: '#1769E8', fontSize: 16, fontWeight: '700' },
-  error: { color: '#A52323', fontSize: 16 },
+  screen: { flex: 1, backgroundColor: colors.background },
+  detailState: { flex: 1, padding: 20, gap: 25, backgroundColor: colors.background },
+  back: { color: colors.primary, fontSize: 16, fontWeight: '700' },
+  error: { color: colors.error, fontSize: 16 },
 });

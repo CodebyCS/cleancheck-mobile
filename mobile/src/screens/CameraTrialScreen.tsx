@@ -1,3 +1,4 @@
+import { colors } from '../theme/colors';
 import * as ImagePicker from 'expo-image-picker';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Linking, PermissionsAndroid, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -162,7 +163,7 @@ export default function CameraTrialScreen({ onBack }: CameraTrialScreenProps) {
 
       <View style={styles.card}>
         <Text style={styles.label}>Tarefa</Text>
-        {tasksLoading && <ActivityIndicator color="#1769E8" />}
+        {tasksLoading && <ActivityIndicator color={colors.primary} />}
         {!tasksLoading && tasksError !== '' && (
           <View>
             <Text style={styles.error}>{tasksError}</Text>
@@ -231,7 +232,7 @@ export default function CameraTrialScreen({ onBack }: CameraTrialScreenProps) {
           />
 
           <Pressable accessibilityRole="button" disabled={sending || taskId === null} onPress={() => void send()} style={({ pressed }) => [styles.primaryButton, (sending || taskId === null) && styles.primaryDisabled, pressed && styles.pressed]}>
-            {sending ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.primaryText}>Enviar para a API</Text>}
+            {sending ? <ActivityIndicator color={colors.surface} /> : <Text style={styles.primaryText}>Enviar para a API</Text>}
           </Pressable>
         </View>
       )}
@@ -260,34 +261,34 @@ export default function CameraTrialScreen({ onBack }: CameraTrialScreenProps) {
 
 const styles = StyleSheet.create({
   // Same spacing as the profile tab, leaving room for the tab bar.
-  page: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 42, paddingBottom: 112, backgroundColor: '#F5F8FC' },
+  page: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 42, paddingBottom: 112, backgroundColor: colors.background },
   back: { alignSelf: 'flex-start', paddingVertical: 8, marginBottom: 8 },
-  backText: { color: '#1769E8', fontSize: 15, fontWeight: '700' },
-  eyebrow: { color: '#8290A3', fontSize: 12, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.6 },
-  title: { color: '#172B4D', fontSize: 26, fontWeight: '800', marginTop: 4, marginBottom: 14 },
-  notice: { backgroundColor: '#E7F0FF', borderRadius: 14, padding: 14, marginBottom: 16 },
-  noticeText: { color: '#315A92', fontSize: 14, lineHeight: 20 },
+  backText: { color: colors.primary, fontSize: 15, fontWeight: '700' },
+  eyebrow: { color: colors.textMuted, fontSize: 12, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.6 },
+  title: { color: colors.text, fontSize: 26, fontWeight: '800', marginTop: 4, marginBottom: 14 },
+  notice: { backgroundColor: colors.backgroundSecondary, borderRadius: 14, padding: 14, marginBottom: 16 },
+  noticeText: { color: colors.secondary, fontSize: 14, lineHeight: 20 },
   buttonRow: { flexDirection: 'row', gap: 10 },
-  secondaryButton: { flex: 1, minHeight: 50, alignItems: 'center', justifyContent: 'center', borderRadius: 12, borderWidth: 1.5, borderColor: '#1769E8', backgroundColor: '#FFFFFF', paddingHorizontal: 8 },
-  secondaryText: { color: '#1769E8', fontSize: 15, fontWeight: '800', textAlign: 'center' },
+  secondaryButton: { flex: 1, minHeight: 50, alignItems: 'center', justifyContent: 'center', borderRadius: 12, borderWidth: 1.5, borderColor: colors.support, backgroundColor: colors.surface, paddingHorizontal: 8 },
+  secondaryText: { color: colors.support, fontSize: 15, fontWeight: '800', textAlign: 'center' },
   linkButton: { alignSelf: 'center', paddingVertical: 12 },
-  linkText: { color: '#53657D', fontSize: 14, fontWeight: '700', textDecorationLine: 'underline' },
-  card: { backgroundColor: '#FFFFFF', borderRadius: 16, padding: 16, marginTop: 12, borderWidth: 1, borderColor: '#E3E9F2' },
-  taskOption: { borderWidth: 1, borderColor: '#D4DCE8', borderRadius: 12, padding: 12, marginTop: 8 },
-  taskOptionSelected: { borderColor: '#1769E8', backgroundColor: '#E7F0FF' },
-  taskOptionTitle: { color: '#26364B', fontSize: 14, fontWeight: '800' },
-  taskOptionSubtitle: { color: '#53657D', fontSize: 12, marginTop: 4 },
-  muted: { color: '#53657D', fontSize: 14, lineHeight: 20, marginTop: 8 },
-  preview: { width: '100%', aspectRatio: 4 / 3, borderRadius: 12, marginBottom: 10, backgroundColor: '#EEF2F7' },
-  warning: { color: '#9A5B00', fontSize: 13, lineHeight: 19, marginTop: 10 },
-  label: { color: '#8290A3', fontSize: 12, fontWeight: '700', textTransform: 'uppercase', marginTop: 14 },
-  input: { minHeight: 46, borderWidth: 1, borderColor: '#D4DCE8', borderRadius: 12, paddingHorizontal: 12, color: '#26364B', fontSize: 15, marginTop: 6 },
-  primaryButton: { minHeight: 54, alignItems: 'center', justifyContent: 'center', borderRadius: 14, backgroundColor: '#1769E8', marginTop: 16 },
-  primaryDisabled: { backgroundColor: '#A9C7F4' },
-  primaryText: { color: '#FFFFFF', fontSize: 16, fontWeight: '800' },
+  linkText: { color: colors.textSecondary, fontSize: 14, fontWeight: '700', textDecorationLine: 'underline' },
+  card: { backgroundColor: colors.surface, borderRadius: 16, padding: 16, marginTop: 12, borderWidth: 1, borderColor: colors.backgroundSecondary },
+  taskOption: { borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 12, marginTop: 8 },
+  taskOptionSelected: { borderColor: colors.primary, backgroundColor: colors.backgroundSecondary },
+  taskOptionTitle: { color: colors.text, fontSize: 14, fontWeight: '800' },
+  taskOptionSubtitle: { color: colors.textSecondary, fontSize: 12, marginTop: 4 },
+  muted: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, marginTop: 8 },
+  preview: { width: '100%', aspectRatio: 4 / 3, borderRadius: 12, marginBottom: 10, backgroundColor: colors.backgroundSecondary },
+  warning: { color: colors.warning, fontSize: 13, lineHeight: 19, marginTop: 10 },
+  label: { color: colors.textMuted, fontSize: 12, fontWeight: '700', textTransform: 'uppercase', marginTop: 14 },
+  input: { minHeight: 46, borderWidth: 1, borderColor: colors.border, borderRadius: 12, paddingHorizontal: 12, color: colors.text, fontSize: 15, marginTop: 6 },
+  primaryButton: { minHeight: 54, alignItems: 'center', justifyContent: 'center', borderRadius: 14, backgroundColor: colors.support, marginTop: 16 },
+  primaryDisabled: { backgroundColor: colors.disabled },
+  primaryText: { color: colors.surface, fontSize: 16, fontWeight: '800' },
   disabled: { opacity: 0.5 },
-  error: { color: '#A52323', fontSize: 14, lineHeight: 20, marginTop: 14 },
-  success: { borderColor: '#9ED3B4', backgroundColor: '#F2FBF5' },
-  successTitle: { color: '#146B3A', fontSize: 16, fontWeight: '800', marginBottom: 4 },
+  error: { color: colors.error, fontSize: 14, lineHeight: 20, marginTop: 14 },
+  success: { borderColor: colors.successBorder, backgroundColor: colors.successBackground },
+  successTitle: { color: colors.success, fontSize: 16, fontWeight: '800', marginBottom: 4 },
   pressed: { opacity: 0.75 },
 });

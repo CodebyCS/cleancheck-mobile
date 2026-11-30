@@ -1,3 +1,4 @@
+import { colors } from './src/theme/colors';
 import { useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
@@ -12,7 +13,7 @@ function AppContent() {
   const visibleScreen = !session && screen === 'home' ? 'login' : session && screen === 'login' ? 'home' : screen;
 
   if (restoring) {
-    return <View style={styles.restoring}><StatusBar style="dark" /><ActivityIndicator color="#1769E8" size="large" /></View>;
+    return <View style={styles.restoring}><StatusBar style="dark" /><ActivityIndicator color={colors.primary} size="large" /></View>;
   }
 
   return (
@@ -34,5 +35,5 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  restoring: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F5F8FC' },
+  restoring: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background },
 });

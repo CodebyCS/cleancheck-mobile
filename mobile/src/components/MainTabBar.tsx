@@ -1,3 +1,4 @@
+import { colors } from '../theme/colors';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 export type MainTab = 'tasks' | 'calendar' | 'notices' | 'profile';
@@ -26,10 +27,10 @@ export default function MainTabBar({ active, onSelect }: { active: MainTab; onSe
 }
 
 const styles = StyleSheet.create({
-  bar: { position: 'absolute', left: 0, right: 0, bottom: 0, minHeight: 78, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 8, paddingBottom: 8, backgroundColor: '#FFFFFF', borderTopWidth: 1, borderTopColor: '#E5EAF2', shadowColor: '#17345E', shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: -3 }, elevation: 8 },
+  bar: { position: 'absolute', left: 0, right: 0, bottom: 0, minHeight: 78, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 8, paddingBottom: 8, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.backgroundSecondary, shadowColor: colors.primary, shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: -3 }, elevation: 8 },
   item: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4 },
-  icon: { color: '#8290A3', fontSize: 20, fontWeight: '700' },
-  label: { color: '#8290A3', fontSize: 12, fontWeight: '600' },
-  active: { color: '#1769E8', fontWeight: '800' },
+  icon: { color: colors.textMuted, fontSize: 20, fontWeight: '700' },
+  label: { color: colors.textMuted, fontSize: 12, fontWeight: '600' },
+  active: { color: colors.primary, fontWeight: '800' },
   pressed: { opacity: 0.65 },
 });
