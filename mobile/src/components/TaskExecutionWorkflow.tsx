@@ -49,7 +49,6 @@ export default function TaskExecutionWorkflow({ taskId, userId, authenticatedFet
   const [checkoutStatusKnown, setCheckoutStatusKnown] = useState(false)
   const [recoveryUnavailable, setRecoveryUnavailable] = useState(false)
   const [sending, setSending] = useState<TaskExecutionKind | null>(null)
-  const [message, setMessage] = useState('')
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -208,7 +207,6 @@ export default function TaskExecutionWorkflow({ taskId, userId, authenticatedFet
     }
     setSending(kind)
     setError('')
-    setMessage('')
     try {
       let saved = pending[kind]
       if (!saved) {
@@ -226,9 +224,6 @@ export default function TaskExecutionWorkflow({ taskId, userId, authenticatedFet
       setPending((current) => ({ ...current, [kind]: undefined }))
       if (kind === 'checkout-inspection') setSavedCheckoutInspection(result.record.id)
       else setSavedExecutionId(result.record.id)
-      setMessage(kind === 'execution'
-        ? `Execução confirmada pela API.${result.repeated ? ' O servidor confirmou o envio anterior.' : ''}`
-        : `Vistoria de saída confirmada pela API.${result.repeated ? ' O servidor confirmou o envio anterior.' : ''}`)
     } catch (sendError) {
       if (kind === 'execution' && sendError instanceof TaskExecutionError && sendError.code === 'VALIDATION') {
         try {
@@ -288,9 +283,9 @@ export default function TaskExecutionWorkflow({ taskId, userId, authenticatedFet
       <TextInput accessibilityLabel="Observações da execução" value={observations} onChangeText={setObservations} editable={!executionPending && !executionSaved && sending === null} maxLength={5000} multiline textAlignVertical="top" placeholder="Observações (opcional)" style={styles.input} />
       {executionPending && <Text style={styles.pending}>Existe uma execução por confirmar. O retry usa exatamente as mesmas respostas, evidências e chave.</Text>}
       {executionSaved
-        ? <><Text style={styles.success}>Execução confirmada pela API.</Text><Pressable accessibilityRole="button" onPress={() => {
-          setSavedExecutionId(null); setObservations(''); setBeforeEvidence([]); setMessage('')
-        }} style={styles.button}><Text style={styles.buttonText}>Iniciar nova execução</Text></Pressable></>
+        ? <Pressable accessibilityRole="button" onPress={() => {
+          setSavedExecutionId(null); setObservations(''); setBeforeEvidence([])
+        }} style={styles.button}><Text style={styles.buttonText}>Iniciar nova execução</Text></Pressable>
         : <Pressable accessibilityRole="button" disabled={sending !== null || recoveryUnavailable || (!executionPending && !executionStatusKnown)} onPress={() => void send('execution')} style={[styles.button, (sending !== null || recoveryUnavailable || (!executionPending && !executionStatusKnown)) && styles.disabled]}>
           <Text style={styles.buttonText}>{sending === 'execution' ? 'A enviar...' : executionPending ? 'Tentar novamente' : 'Guardar execução'}</Text>
         </Pressable>}
@@ -309,7 +304,6 @@ export default function TaskExecutionWorkflow({ taskId, userId, authenticatedFet
             <Text style={styles.buttonText}>{sending === 'checkout-inspection' ? 'A registar...' : checkoutPending ? 'Tentar novamente' : 'Registar vistoria de saída'}</Text>
           </Pressable>}
       </>}
-      {message !== '' && <Text style={styles.success}>{message}</Text>}
       {error !== '' && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
     </View>
   )

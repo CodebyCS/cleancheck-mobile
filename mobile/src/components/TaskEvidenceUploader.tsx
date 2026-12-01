@@ -41,13 +41,11 @@ export default function TaskEvidenceUploader({
   onUploaded,
 }: Props) {
   const [uploading, setUploading] = useState(false)
-  const [message, setMessage] = useState('')
   const [error, setError] = useState('')
 
   async function chooseAndUploadMedia(source: 'camera' | 'library') {
     let uploadStarted = false
     setUploading(true)
-    setMessage('')
     setError('')
 
     try {
@@ -106,7 +104,6 @@ export default function TaskEvidenceUploader({
       )
 
       onUploaded(evidence)
-      setMessage(`${phaseLabel}: ficheiro enviado e confirmado pela API.`)
     } catch (uploadError) {
       if (uploadError instanceof Error && 'code' in uploadError && uploadError.code === 'NETWORK') {
         setError('Não foi possível confirmar o upload. O servidor pode ter recebido o ficheiro; não repitas já, porque o endpoint não suporta chave idempotente.')
@@ -153,7 +150,6 @@ export default function TaskEvidenceUploader({
         </Pressable>
       )}
 
-      {message !== '' && <Text style={styles.success}>{message}</Text>}
       {error !== '' && <Text style={styles.error}>{error}</Text>}
     </View>
   )
@@ -187,10 +183,6 @@ const styles = StyleSheet.create({
   settingsLink: { color: colors.support, fontSize: 14, fontWeight: '700', textDecorationLine: 'underline' },
   pressed: {
     opacity: 0.75,
-  },
-  success: {
-    color: colors.success,
-    fontSize: 14,
   },
   error: {
     color: colors.error,

@@ -6,7 +6,6 @@ import InfoRow from '../components/InfoRow';
 import MonthlySummaryCard from '../components/MonthlySummaryCard';
 import ProfileAvatar from '../components/ProfileAvatar';
 import { AuthError } from '../services/auth';
-import CameraTrialScreen from './CameraTrialScreen';
 import { getProfile, Profile } from '../services/profile';
 
 type LoadState =
@@ -25,7 +24,6 @@ export default function ProfileScreen() {
   const [state, setState] = useState<LoadState>({ status: 'loading' });
   const [refreshing, setRefreshing] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
-  const [showCameraTrial, setShowCameraTrial] = useState(false);
   const [summaryRefreshKey, setSummaryRefreshKey] = useState(0);
 
   const loadProfile = useCallback(async () => {
@@ -74,11 +72,6 @@ export default function ProfileScreen() {
     } finally {
       setLoggingOut(false);
     }
-  }
-
-  // The camera trial opens inside the profile tab, without changing the app navigation.
-  if (showCameraTrial) {
-    return <CameraTrialScreen onBack={() => setShowCameraTrial(false)} />;
   }
 
   return (
@@ -137,18 +130,6 @@ export default function ProfileScreen() {
 
       {state.status === 'ready' && <MonthlySummaryCard refreshKey={summaryRefreshKey} />}
 
-      {state.status === 'ready' && (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityHint="Abre o ensaio de fotografia e vídeo"
-          onPress={() => setShowCameraTrial(true)}
-          style={({ pressed }) => [styles.trialButton, pressed && styles.pressed]}
-        >
-          <Text style={styles.trialTitle}>Ensaio de câmara</Text>
-          <Text style={styles.trialText}>Testar fotografia, vídeo e envio para a API</Text>
-        </Pressable>
-      )}
-
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ disabled: loggingOut, busy: loggingOut }}
@@ -186,9 +167,6 @@ const styles = StyleSheet.create({
   errorText: { color: colors.textSecondary, fontSize: 15, marginTop: 6, lineHeight: 21 },
   retryButton: { marginTop: 14, minHeight: 46, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: colors.support },
   retryText: { color: colors.surface, fontSize: 15, fontWeight: '800' },
-  trialButton: { backgroundColor: colors.surface, borderRadius: 14, borderWidth: 1.5, borderColor: colors.support, paddingVertical: 14, paddingHorizontal: 16, marginBottom: 14 },
-  trialTitle: { color: colors.support, fontSize: 16, fontWeight: '800' },
-  trialText: { color: colors.textSecondary, fontSize: 13, marginTop: 3 },
   logoutButton: { minHeight: 54, flexDirection: 'row', gap: 9, alignItems: 'center', justifyContent: 'center', borderRadius: 14, borderWidth: 1.5, borderColor: colors.error, backgroundColor: colors.surface },
   logoutText: { color: colors.error, fontSize: 16, fontWeight: '800' },
   note: { color: colors.textMuted, fontSize: 13, lineHeight: 19, marginTop: 12, textAlign: 'center' },

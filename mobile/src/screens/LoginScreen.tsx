@@ -4,9 +4,7 @@ import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, Text
 import { useAuth } from '../auth/AuthContext';
 import { AuthError, LoginFieldErrors } from '../services/auth';
 
-type LoginScreenProps = { onOpenDiagnostics: () => void };
-
-export default function LoginScreen({ onOpenDiagnostics }: LoginScreenProps) {
+export default function LoginScreen() {
   const { signIn } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -42,9 +40,6 @@ export default function LoginScreen({ onOpenDiagnostics }: LoginScreenProps) {
 
   return (
     <ScrollView contentContainerStyle={styles.page} contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled">
-      <View style={styles.topRow}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Abrir diagnóstico da API" hitSlop={8} onPress={onOpenDiagnostics} style={({ pressed }) => [styles.settingsButton, pressed && styles.pressed]}><Text style={styles.settingsIcon}>⚙</Text></Pressable>
-      </View>
       <View style={styles.heading}>
         <Image source={require('../../assets/cleancheck-logo.png')} accessibilityLabel="Clean&Check" style={styles.brandMark} />
         <Text style={styles.brandName}>Clean&Check</Text><Text style={styles.title}>Bem-vindo</Text><Text style={styles.subtitle}>Inicia sessão para ver as tuas tarefas.</Text>
@@ -67,10 +62,7 @@ export default function LoginScreen({ onOpenDiagnostics }: LoginScreenProps) {
 
 const styles = StyleSheet.create({
   page: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingTop: 20, paddingBottom: 28, backgroundColor: colors.background },
-  topRow: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', marginBottom: 18 },
   brandMark: { width: 56, height: 56, marginBottom: 14 },
-  settingsButton: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface, elevation: 2, shadowColor: colors.primary, shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } },
-  settingsIcon: { color: colors.primary, fontSize: 26 },
   heading: { alignItems: 'center', marginBottom: 22 },
   brandName: { color: colors.primary, fontSize: 19, fontWeight: '700', marginBottom: 8, textAlign: 'center' },
   title: { color: colors.text, fontSize: 30, fontWeight: '800', marginBottom: 6, textAlign: 'center' },
