@@ -1,3 +1,4 @@
+import { colors } from '../theme/colors';
 import { useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 
@@ -39,7 +40,7 @@ export default function ProfileAvatar({ name, photoUrl, size = 72 }: ProfileAvat
 }
 
 const styles = StyleSheet.create({
-  base: { backgroundColor: '#E7F0FF' },
+  base: { backgroundColor: colors.backgroundSecondary },
   initials: { alignItems: 'center', justifyContent: 'center' },
-  initialsText: { color: '#315A92', fontWeight: '800' },
+  initialsText: { color: colors.secondary, fontWeight: '800' },
 });

@@ -1,3 +1,4 @@
+import { colors } from '../theme/colors';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useAuth } from '../auth/AuthContext';
@@ -226,7 +227,7 @@ export default function TaskImpedimentForm({ taskId }: TaskImpedimentFormProps) 
         </Text>
       )}
       {storageError && !error && <Text accessibilityRole="alert" style={styles.error}>{storageError}</Text>}
-      {!storageReady && !storageError && <ActivityIndicator accessibilityLabel="A verificar envio pendente" color="#1769E8" />}
+      {!storageReady && !storageError && <ActivityIndicator accessibilityLabel="A verificar envio pendente" color={colors.primary} />}
       {storageError && <Pressable accessibilityRole="button" onPress={() => void reloadPending()} style={styles.textButton}><Text style={styles.textButtonLabel}>Verificar envio guardado</Text></Pressable>}
 
       {storageReady && !storageError && <>
@@ -270,7 +271,7 @@ export default function TaskImpedimentForm({ taskId }: TaskImpedimentFormProps) 
           onPress={() => void submit()}
           style={({ pressed }) => [styles.submitButton, sending && styles.submitDisabled, pressed && !sending && styles.pressed]}
         >
-          {sending ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitLabel}>{pendingElsewhere ? 'Resolver envio pendente' : pending ? 'Tentar novamente' : 'Registar impedimento'}</Text>}
+          {sending ? <ActivityIndicator color={colors.surface} /> : <Text style={styles.submitLabel}>{pendingElsewhere ? 'Resolver envio pendente' : pending ? 'Tentar novamente' : 'Registar impedimento'}</Text>}
         </Pressable>
         {conflictNeedsReset && <Pressable accessibilityRole="button" onPress={startNewAfterConflict} style={styles.textButton}><Text style={styles.textButtonLabel}>Iniciar novo envio</Text></Pressable>}
       </>}
@@ -279,23 +280,23 @@ export default function TaskImpedimentForm({ taskId }: TaskImpedimentFormProps) 
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: '#FFFFFF', borderRadius: 18, padding: 17, marginTop: 18, borderWidth: 1, borderColor: '#E5EAF2' },
-  sectionLabel: { color: '#53657D', fontSize: 13, fontWeight: '800', letterSpacing: 0.6, marginBottom: 8 },
-  help: { color: '#53657D', fontSize: 14, lineHeight: 20, marginBottom: 12 },
-  pendingNotice: { color: '#73500A', backgroundColor: '#FFF5D6', borderRadius: 10, padding: 11, marginBottom: 12, fontSize: 13, lineHeight: 18 },
-  label: { color: '#26364B', fontSize: 14, fontWeight: '700', marginTop: 10, marginBottom: 6 },
-  input: { minHeight: 46, borderWidth: 1, borderColor: '#C8D3E0', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, color: '#172B4D', backgroundColor: '#FFFFFF', fontSize: 15 },
+  card: { backgroundColor: colors.surface, borderRadius: 18, padding: 17, marginTop: 18, borderWidth: 1, borderColor: colors.backgroundSecondary },
+  sectionLabel: { color: colors.textSecondary, fontSize: 13, fontWeight: '800', letterSpacing: 0.6, marginBottom: 8 },
+  help: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, marginBottom: 12 },
+  pendingNotice: { color: colors.warning, backgroundColor: colors.warningBackground, borderRadius: 10, padding: 11, marginBottom: 12, fontSize: 13, lineHeight: 18 },
+  label: { color: colors.text, fontSize: 14, fontWeight: '700', marginTop: 10, marginBottom: 6 },
+  input: { minHeight: 46, borderWidth: 1, borderColor: colors.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, color: colors.text, backgroundColor: colors.surface, fontSize: 15 },
   multiline: { minHeight: 94 },
-  inputError: { borderColor: '#A52323' },
-  inputDisabled: { backgroundColor: '#F2F4F7', color: '#53657D' },
-  counter: { color: '#8290A3', fontSize: 11, textAlign: 'right', marginTop: 3 },
-  fieldError: { color: '#A52323', fontSize: 12, marginTop: 4 },
-  error: { color: '#A52323', fontSize: 14, lineHeight: 20, marginTop: 10 },
-  success: { color: '#146B3A', fontSize: 14, lineHeight: 20, marginTop: 10 },
-  submitButton: { minHeight: 50, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: '#1769E8', marginTop: 14, paddingHorizontal: 12 },
+  inputError: { borderColor: colors.error },
+  inputDisabled: { backgroundColor: colors.backgroundSecondary, color: colors.textSecondary },
+  counter: { color: colors.textMuted, fontSize: 11, textAlign: 'right', marginTop: 3 },
+  fieldError: { color: colors.error, fontSize: 12, marginTop: 4 },
+  error: { color: colors.error, fontSize: 14, lineHeight: 20, marginTop: 10 },
+  success: { color: colors.success, fontSize: 14, lineHeight: 20, marginTop: 10 },
+  submitButton: { minHeight: 50, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: colors.support, marginTop: 14, paddingHorizontal: 12 },
   submitDisabled: { opacity: 0.7 },
-  submitLabel: { color: '#FFFFFF', fontSize: 15, fontWeight: '800' },
+  submitLabel: { color: colors.surface, fontSize: 15, fontWeight: '800' },
   textButton: { alignSelf: 'center', padding: 10, marginTop: 6 },
-  textButtonLabel: { color: '#1769E8', fontSize: 14, fontWeight: '700' },
+  textButtonLabel: { color: colors.support, fontSize: 14, fontWeight: '700' },
   pressed: { opacity: 0.75 },
 });

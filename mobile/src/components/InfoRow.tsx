@@ -1,3 +1,4 @@
+import { colors } from '../theme/colors';
 import { StyleSheet, Text, View } from 'react-native';
 
 type InfoRowProps = {
@@ -17,8 +18,8 @@ export default function InfoRow({ label, value, emptyText = 'Não indicado' }: I
 }
 
 const styles = StyleSheet.create({
-  row: { paddingVertical: 10, borderTopWidth: 1, borderTopColor: '#EEF2F7' },
-  label: { color: '#8290A3', fontSize: 12, fontWeight: '700', textTransform: 'uppercase' },
-  value: { color: '#172B4D', fontSize: 15, marginTop: 3 },
-  empty: { color: '#8290A3' },
+  row: { paddingVertical: 10, borderTopWidth: 1, borderTopColor: colors.backgroundSecondary },
+  label: { color: colors.textMuted, fontSize: 12, fontWeight: '700', textTransform: 'uppercase' },
+  value: { color: colors.text, fontSize: 15, marginTop: 3 },
+  empty: { color: colors.textMuted },
 });

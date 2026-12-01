@@ -1,72 +1,135 @@
+import { colors } from '../theme/colors';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, TextInput } from 'react-native';
-import TaskImpedimentForm from '../components/TaskImpedimentForm';
+import { Pressable, ScrollView, StyleSheet, Text, View, TextInput } from 'react-native'
+import TaskImpedimentForm from '../components/TaskImpedimentForm'
+import TaskExecutionWorkflow from '../components/TaskExecutionWorkflow'
 import { taskDateLabel, taskStatusLabel, taskTypeLabel, TaskDetail } from '../services/tasks';
 import { useAuth } from '../auth/AuthContext';
-import { getMyTask, startMyTask, updateMyTaskNotes, completeMyTask } from "../services/tasks";
+import { getMyTask, startMyTask, updateMyTaskNotes, completeMyTask, TaskError } from "../services/tasks";
+import { useAppForeground } from '../hooks/useAppForeground';
+import { useTaskNoteDraft } from '../hooks/useTaskNoteDraft';
 
 type TaskDetailScreenProps = { task: TaskDetail; onBack: () => void; backLabel?: string };
 
 export default function TaskDetailScreen({ task, onBack, backLabel = 'Minhas Tarefas' }: TaskDetailScreenProps) {
   const [currentTask, setCurrentTask] = useState(task);
   const alreadyCompleted = currentTask.status === 'completed';
-
-  const [providerNotes, setProviderNotes] = useState(task.provider_notes ?? '');
+  const { authenticatedFetch, session } = useAuth();
+  const draft = useTaskNoteDraft(session?.user.id, task.id, task.provider_notes);
+  const providerNotes = draft.notes;
+  // Compared without outer spaces because the API may trim the saved text.
+  const hasUnsentNotes = providerNotes.trim() !== (currentTask.provider_notes ?? '').trim();
   const [savingNotes, setSavingNotes] = useState(false);
   const [notesMessage, setNotesMessage] = useState('');
 
   const [completing, setCompleting] = useState(false);
 
-  const { authenticatedFetch } = useAuth();
   const [starting, setStarting] = useState(false);
   const [actionError, setActionError] = useState('');
 
+  // Set when the API stops returning this task to this provider (reassigned, cancelled or removed).
+  const [accessLost, setAccessLost] = useState(false);
+
+  function reportError(error: unknown, fallback: string) {
+    if (error instanceof TaskError && error.code === 'NOT_FOUND') {
+      setAccessLost(true);
+      return;
+    }
+    setActionError(error instanceof Error ? error.message : fallback);
+  }
+
+  // Back from the background: the task may have been reassigned while the app was away.
+  useAppForeground(() => {
+    getMyTask(currentTask.id, authenticatedFetch)
+      .then(setCurrentTask)
+      .catch((error: unknown) => reportError(error, 'Não foi possível atualizar a tarefa.'));
+  });
+
   async function handleStart() {
+    const startAt = Date.parse(currentTask.scheduled_start_at);
+
+    if (!Number.isFinite(startAt)) {
+      setActionError('Não foi possível confirmar o horário permitido para iniciar esta tarefa.');
+      return;
+    }
+
+    if (Date.now() < startAt) {
+      setActionError(
+        `Esta tarefa só pode ser iniciada a partir de ${taskDateLabel(currentTask.scheduled_start_at)}.`,
+      );
+      return;
+    }
+
     setStarting(true);
     setActionError('');
 
     try {
       await startMyTask(currentTask.id, authenticatedFetch);
     } catch (error) {
-      setActionError(
-        error instanceof Error ? error.message : 'Não foi possível iniciar a tarefa.',
-      );
+      reportError(error, 'Não foi possível iniciar a tarefa.');
       setStarting(false);
       return;
     }
 
     try {
       setCurrentTask(await getMyTask(currentTask.id, authenticatedFetch));
-    } catch {
-      setActionError(
-        'A API iniciou a tarefa, mas não foi possível atualizar os dados exibidos. Volte à lista e tente novamente.',
-      );
+    } catch (error) {
+      // Reassigned between the start and this refresh: same screen as any other lost access.
+      if (error instanceof TaskError && error.code === 'NOT_FOUND') {
+        setAccessLost(true);
+      } else {
+        setActionError(
+          'A API iniciou a tarefa, mas não foi possível atualizar os dados exibidos. Volte à lista e tente novamente.',
+        );
+      }
     } finally {
       setStarting(false);
     }
   }
 
+  function handleNotesChange(text: string) {
+    draft.change(text);
+    setNotesMessage('');
+  }
+
   async function handleSaveNotes() {
-  setSavingNotes(true);
-  setActionError('');
-  setNotesMessage('');
+    const sent = providerNotes;
+    const notes = sent.trim() === '' ? null : sent;
+
+    setSavingNotes(true);
+    setActionError('');
+    setNotesMessage('');
+    draft.flush();
 
     try {
-      const notes = providerNotes.trim() === '' ? null : providerNotes;
-
       await updateMyTaskNotes(currentTask.id, notes, authenticatedFetch);
-      setCurrentTask(await getMyTask(currentTask.id, authenticatedFetch));
-      setNotesMessage('Notas guardadas.');
     } catch (error) {
-      setActionError(
-        error instanceof Error ? error.message : 'Não foi possível guardar as notas.',
-      );
+      reportError(error, 'Não foi possível guardar as notas.');
+      setSavingNotes(false);
+      return;
+    }
+
+    // Confirmed by the API: the draft can go, even if the refresh below fails.
+    await draft.markSent(sent);
+    setCurrentTask((current) => ({ ...current, provider_notes: notes }));
+    setNotesMessage('Notas guardadas.');
+
+    try {
+      setCurrentTask(await getMyTask(currentTask.id, authenticatedFetch));
+    } catch (error) {
+      if (error instanceof TaskError && error.code === 'NOT_FOUND') setAccessLost(true);
     } finally {
       setSavingNotes(false);
     }
   }
 
   async function handleComplete() {
+    // After completion the API no longer accepts notes.
+    if (hasUnsentNotes) {
+      setActionError('Guarda as notas antes de concluir a tarefa.');
+      return;
+    }
+
     setCompleting(true);
     setActionError('');
 
@@ -74,12 +137,45 @@ export default function TaskDetailScreen({ task, onBack, backLabel = 'Minhas Tar
       await completeMyTask(currentTask.id, authenticatedFetch);
       setCurrentTask(await getMyTask(currentTask.id, authenticatedFetch));
     } catch (error) {
-      setActionError(
-        error instanceof Error ? error.message : 'Não foi possível concluir a tarefa.',
-      );
+      reportError(error, 'Não foi possível concluir a tarefa.');
     } finally {
       setCompleting(false);
     }
+  }
+
+  const unsentNotes = hasUnsentNotes && providerNotes.trim() !== '' && (
+    <View style={styles.stepCard}>
+      <Text style={styles.stepTitle}>Notas por enviar</Text>
+      <Text style={styles.stepDescription}>
+        Estas notas não chegaram ao servidor. Mantém o dedo no texto para as copiares antes de as descartares.
+      </Text>
+      <Text selectable style={styles.unsentText}>{providerNotes}</Text>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => void draft.discard(currentTask.provider_notes)}
+        style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}
+      >
+        <Text style={styles.secondaryButtonText}>Descartar notas</Text>
+      </Pressable>
+    </View>
+  );
+
+  if (accessLost) {
+    return (
+      <ScrollView contentContainerStyle={styles.page}>
+        <View style={styles.topRow}>
+          <Pressable accessibilityRole="button" onPress={onBack} hitSlop={8}>
+            <Text style={styles.back}>‹ {backLabel}</Text>
+          </Pressable>
+        </View>
+        <View style={styles.notice}>
+          <Text style={styles.noticeText}>
+            Esta tarefa já não está atribuída à tua conta: foi reatribuída, cancelada ou removida. Volta à lista para ver as tarefas atuais.
+          </Text>
+        </View>
+        {unsentNotes}
+      </ScrollView>
+    );
   }
 
   return (
@@ -94,12 +190,20 @@ export default function TaskDetailScreen({ task, onBack, backLabel = 'Minhas Tar
           <Text style={styles.title}>{currentTask.property ?? 'Imóvel sem nome'}</Text>
           <Text style={styles.address}>{currentTask.address ?? 'Morada não disponível'}</Text>
         </View>
-        <Text style={[styles.status, alreadyCompleted && styles.statusDone]}>{taskStatusLabel(currentTask.status)}</Text>
+        <Text
+          style={[
+            styles.status,
+            currentTask.status === 'in_progress' && styles.statusInProgress,
+            alreadyCompleted && styles.statusDone,
+          ]}
+        >
+          {taskStatusLabel(currentTask.status)}
+        </Text>
       </View>
 
       <View style={styles.infoCard}>
-        <View><Text style={styles.infoLabel}>Data e hora</Text><Text style={styles.infoValue}>{taskDateLabel(currentTask.scheduled_start_at)}</Text></View>
-        <View><Text style={styles.infoLabel}>Prazo</Text><Text style={styles.infoValue}>{taskDateLabel(currentTask.scheduled_end_at)}</Text></View>
+        <View><Text style={styles.infoLabel}>POde começar a limpeza</Text><Text style={styles.infoValue}>{taskDateLabel(currentTask.scheduled_start_at)}</Text></View>
+        <View><Text style={styles.infoLabel}>Concluir até</Text><Text style={styles.infoValue}>{taskDateLabel(currentTask.scheduled_end_at)}</Text></View>
         <View><Text style={styles.infoLabel}>Tipo</Text><Text style={styles.infoValue}>{taskTypeLabel(currentTask.type)}</Text></View>
         {currentTask.started_at && <View><Text style={styles.infoLabel}>Início registado</Text><Text style={styles.infoValue}>{taskDateLabel(currentTask.started_at)}</Text></View>}
         {currentTask.completed_at && <View><Text style={styles.infoLabel}>Conclusão registada</Text><Text style={styles.infoValue}>{taskDateLabel(currentTask.completed_at)}</Text></View>}
@@ -108,10 +212,15 @@ export default function TaskDetailScreen({ task, onBack, backLabel = 'Minhas Tar
       {currentTask.status === 'in_progress' && (
         <View style={styles.stepCard}>
           <Text style={styles.stepTitle}>Notas do prestador</Text>
+          {draft.restored && (
+            <Text style={styles.draftMessage}>
+              Recuperámos notas que ainda não foram enviadas. Carrega em "Guardar notas" para as enviar.
+            </Text>
+          )}
           <TextInput
             accessibilityLabel="Notas do prestador"
             value={providerNotes}
-            onChangeText={setProviderNotes}
+            onChangeText={handleNotesChange}
             placeholder="Ex.: apartamento muito sujo; copo quebrado."
             multiline
             maxLength={2000}
@@ -138,11 +247,16 @@ export default function TaskDetailScreen({ task, onBack, backLabel = 'Minhas Tar
         </View>
       )}
 
-      {currentTask.status === 'in_progress' && (
+      {currentTask.status === 'in_progress' && ['checkout_cleaning', 'checkin_inspection'].includes(currentTask.type) && (
         <>
-          <Text style={styles.mediaNotice}>
-            A conclusão não exige mídia. O envio de arquivos de prova ainda não está disponível na API.
-          </Text>
+          <TaskExecutionWorkflow
+            taskId={currentTask.id}
+            userId={session?.user.id ?? ''}
+            authenticatedFetch={authenticatedFetch}
+            taskStatus={currentTask.status}
+            taskType={currentTask.type}
+            checkoutCleaning={currentTask.type === 'checkout_cleaning'}
+          />
 
           <Pressable
             accessibilityRole="button"
@@ -160,6 +274,19 @@ export default function TaskDetailScreen({ task, onBack, backLabel = 'Minhas Tar
           </Pressable>
         </>
       )}
+
+      {currentTask.status === 'completed' && ['checkout_cleaning', 'checkin_inspection'].includes(currentTask.type) && (
+        <TaskExecutionWorkflow
+          taskId={currentTask.id}
+          userId={session?.user.id ?? ''}
+          authenticatedFetch={authenticatedFetch}
+          taskStatus={currentTask.status}
+          taskType={currentTask.type}
+          checkoutCleaning={currentTask.type === 'checkout_cleaning'}
+        />
+      )}
+
+      {currentTask.status !== 'in_progress' && unsentNotes}
 
       {actionError !== '' && (
         <Text style={styles.actionError}>{actionError}</Text>
@@ -182,51 +309,53 @@ export default function TaskDetailScreen({ task, onBack, backLabel = 'Minhas Tar
         </Pressable>
       )}
 
-      <TaskImpedimentForm taskId={currentTask.id} />
+      <TaskImpedimentForm taskId={task.id} />
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  page: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 28, paddingBottom: 40, backgroundColor: '#F5F8FC' },
+  page: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 28, paddingBottom: 40, backgroundColor: colors.background },
   topRow: { flexDirection: 'row', marginBottom: 22 },
-  back: { color: '#1769E8', fontSize: 16, fontWeight: '700' },
+  back: { color: colors.primary, fontSize: 16, fontWeight: '700' },
   headingRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginBottom: 18 },
   headingText: { flex: 1 },
-  eyebrow: { color: '#1769E8', fontSize: 14, fontWeight: '800', marginBottom: 5 },
-  title: { color: '#172B4D', fontSize: 27, fontWeight: '800' },
-  address: { color: '#53657D', fontSize: 15, lineHeight: 21, marginTop: 7 },
-  status: { color: '#8A5700', backgroundColor: '#FFF1C7', paddingHorizontal: 9, paddingVertical: 5, borderRadius: 12, fontSize: 11, fontWeight: '800', overflow: 'hidden' },
-  statusDone: { color: '#146B3A', backgroundColor: '#DFF5E7' },
-  infoCard: { backgroundColor: '#FFFFFF', borderRadius: 18, padding: 17, gap: 14, borderWidth: 1, borderColor: '#E5EAF2' },
-  infoLabel: { color: '#8290A3', fontSize: 12, fontWeight: '700', textTransform: 'uppercase' },
-  infoValue: { color: '#26364B', fontSize: 16, fontWeight: '700', marginTop: 3 },
+  eyebrow: { color: colors.primary, fontSize: 14, fontWeight: '800', marginBottom: 5 },
+  title: { color: colors.text, fontSize: 27, fontWeight: '800' },
+  address: { color: colors.textSecondary, fontSize: 15, lineHeight: 21, marginTop: 7 },
+  status: { color: colors.warning, backgroundColor: colors.warningBadgeBackground, paddingHorizontal: 9, paddingVertical: 5, borderRadius: 12, fontSize: 11, fontWeight: '800', overflow: 'hidden' },
+  statusDone: { color: colors.success, backgroundColor: colors.successBackground },
+  statusInProgress: { color: colors.secondary, backgroundColor: colors.backgroundSecondary },
+  infoCard: { backgroundColor: colors.surface, borderRadius: 18, padding: 17, gap: 14, borderWidth: 1, borderColor: colors.backgroundSecondary },
+  infoLabel: { color: colors.textMuted, fontSize: 12, fontWeight: '700', textTransform: 'uppercase' },
+  infoValue: { color: colors.text, fontSize: 16, fontWeight: '700', marginTop: 3 },
   timeline: { flexDirection: 'row', justifyContent: 'space-between', marginVertical: 24, paddingHorizontal: 8 },
   timelineItem: { alignItems: 'center', gap: 7, flex: 1 },
-  timelineDot: { width: 16, height: 16, borderRadius: 8, backgroundColor: '#D8E0EB', borderWidth: 3, borderColor: '#FFFFFF' },
-  timelineDotActive: { backgroundColor: '#1769E8' },
-  timelineLabel: { color: '#8290A3', fontSize: 13, fontWeight: '700' },
-  timelineLabelActive: { color: '#1769E8' },
-  notice: { backgroundColor: '#E7F0FF', borderRadius: 14, padding: 14, marginBottom: 15 },
-  noticeText: { color: '#315A92', fontSize: 14, lineHeight: 20 },
-  sectionLabel: { color: '#53657D', fontSize: 13, fontWeight: '800', letterSpacing: 0.6, marginTop: 5, marginBottom: 8 },
-  stepCard: { backgroundColor: '#FFFFFF', borderRadius: 18, padding: 17, marginBottom: 14, borderWidth: 1, borderColor: '#E5EAF2' },
+  timelineDot: { width: 16, height: 16, borderRadius: 8, backgroundColor: colors.border, borderWidth: 3, borderColor: colors.surface },
+  timelineDotActive: { backgroundColor: colors.primary },
+  timelineLabel: { color: colors.textMuted, fontSize: 13, fontWeight: '700' },
+  timelineLabelActive: { color: colors.primary },
+  notice: { backgroundColor: colors.backgroundSecondary, borderRadius: 14, padding: 14, marginBottom: 15 },
+  noticeText: { color: colors.secondary, fontSize: 14, lineHeight: 20 },
+  sectionLabel: { color: colors.textSecondary, fontSize: 13, fontWeight: '800', letterSpacing: 0.6, marginTop: 5, marginBottom: 8 },
+  stepCard: { backgroundColor: colors.surface, borderRadius: 18, padding: 17, marginBottom: 14, borderWidth: 1, borderColor: colors.backgroundSecondary },
   stepDisabled: { opacity: 0.55 },
   stepHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10 },
-  stepTitle: { color: '#172B4D', fontSize: 18, fontWeight: '800' },
-  stepState: { color: '#8A5700', fontSize: 11, fontWeight: '800' },
-  stepStateDone: { color: '#146B3A' },
-  stepDescription: { color: '#53657D', fontSize: 14, lineHeight: 20, marginTop: 7, marginBottom: 14 },
+  stepTitle: { color: colors.text, fontSize: 18, fontWeight: '800' },
+  stepState: { color: colors.warning, fontSize: 11, fontWeight: '800' },
+  stepStateDone: { color: colors.success },
+  stepDescription: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, marginTop: 7, marginBottom: 14 },
   buttonRow: { flexDirection: 'row', gap: 9 },
-  secondaryButton: { flex: 1, minHeight: 46, alignItems: 'center', justifyContent: 'center', borderRadius: 12, borderWidth: 1.5, borderColor: '#1769E8', paddingHorizontal: 8 },
-  secondaryButtonText: { color: '#1769E8', fontSize: 13, fontWeight: '800', textAlign: 'center' },
-  buttonDisabled: { borderColor: '#AEB9C8', backgroundColor: '#F1F3F6' },
-  completeButton: { minHeight: 56, alignItems: 'center', justifyContent: 'center', borderRadius: 14, backgroundColor: '#1769E8', marginTop: 5 },
-  completeButtonDisabled: { backgroundColor: '#A9C7F4' },
-  completeButtonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '800' },
+  secondaryButton: { flex: 1, minHeight: 46, alignItems: 'center', justifyContent: 'center', borderRadius: 12, borderWidth: 1.5, borderColor: colors.support, paddingHorizontal: 8 },
+  secondaryButtonText: { color: colors.primary, fontSize: 13, fontWeight: '800', textAlign: 'center' },
+  buttonDisabled: { borderColor: colors.border, backgroundColor: colors.backgroundSecondary },
+  completeButton: { minHeight: 56, alignItems: 'center', justifyContent: 'center', borderRadius: 14, backgroundColor: colors.support, marginTop: 5 },
+  completeButtonDisabled: { backgroundColor: colors.disabled },
+  completeButtonText: { color: colors.surface, fontSize: 16, fontWeight: '800' },
   pressed: { opacity: 0.75 },
-  actionError: {color: '#A52323', fontSize: 14, marginTop: 14},
-  notesInput: { minHeight: 90, borderWidth: 1, borderColor: '#D4DCE8', borderRadius: 12, padding: 12, color: '#26364B',fontSize: 15, marginTop: 10, marginBottom: 12,},
-  notesMessage: { color: '#146B3A', fontSize: 14, marginTop: 10 },
-  mediaNotice: { color: '#53657D', fontSize: 13, lineHeight: 19, marginTop: 16 },
+  actionError: {color: colors.error, fontSize: 14, marginTop: 14},
+  notesInput: { minHeight: 90, borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 12, color: colors.text,fontSize: 15, marginTop: 10, marginBottom: 12,},
+  notesMessage: { color: colors.success, fontSize: 14, marginTop: 10 },
+  draftMessage: { color: colors.warning, fontSize: 13, lineHeight: 19, marginTop: 8 },
+  unsentText: { color: colors.text, fontSize: 15, lineHeight: 21, marginBottom: 14 },
 });

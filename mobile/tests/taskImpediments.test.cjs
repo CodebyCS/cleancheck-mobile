@@ -196,6 +196,8 @@ test('authenticated 401 clears the stored session and pending impediments', asyn
       saveAuthSession: async () => {},
     },
     '../services/pendingTaskImpediments': { clearPendingTaskImpediments },
+    '../services/pendingTaskExecutions': { clearPendingTaskExecutions: async () => {} },
+    'expo/fetch': { fetch: (...args) => globalThis.fetch(...args) },
   });
   const provider = AuthProvider({ children: null });
   const { authenticatedFetch } = provider.props.value;
