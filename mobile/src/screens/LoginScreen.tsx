@@ -43,10 +43,10 @@ export default function LoginScreen({ onOpenDiagnostics }: LoginScreenProps) {
   return (
     <ScrollView contentContainerStyle={styles.page} contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled">
       <View style={styles.topRow}>
-        <Image source={require('../../assets/cleancheck-logo.png')} accessibilityLabel="Clean&Check" style={styles.brandMark} />
         <Pressable accessibilityRole="button" accessibilityLabel="Abrir diagnóstico da API" hitSlop={8} onPress={onOpenDiagnostics} style={({ pressed }) => [styles.settingsButton, pressed && styles.pressed]}><Text style={styles.settingsIcon}>⚙</Text></Pressable>
       </View>
       <View style={styles.heading}>
+        <Image source={require('../../assets/cleancheck-logo.png')} accessibilityLabel="Clean&Check" style={styles.brandMark} />
         <Text style={styles.brandName}>Clean&Check</Text><Text style={styles.title}>Bem-vindo</Text><Text style={styles.subtitle}>Inicia sessão para ver as tuas tarefas.</Text>
       </View>
       <View style={styles.formCard}>
@@ -67,14 +67,14 @@ export default function LoginScreen({ onOpenDiagnostics }: LoginScreenProps) {
 
 const styles = StyleSheet.create({
   page: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingTop: 20, paddingBottom: 28, backgroundColor: colors.background },
-  topRow: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 },
-  brandMark: { width: 56, height: 56 },
+  topRow: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', marginBottom: 18 },
+  brandMark: { width: 56, height: 56, marginBottom: 14 },
   settingsButton: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface, elevation: 2, shadowColor: colors.primary, shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } },
   settingsIcon: { color: colors.primary, fontSize: 26 },
-  heading: { marginBottom: 22 },
-  brandName: { color: colors.primary, fontSize: 19, fontWeight: '700', marginBottom: 8 },
-  title: { color: colors.text, fontSize: 30, fontWeight: '800', marginBottom: 6 },
-  subtitle: { color: colors.textSecondary, fontSize: 18, lineHeight: 25 },
+  heading: { alignItems: 'center', marginBottom: 22 },
+  brandName: { color: colors.primary, fontSize: 19, fontWeight: '700', marginBottom: 8, textAlign: 'center' },
+  title: { color: colors.text, fontSize: 30, fontWeight: '800', marginBottom: 6, textAlign: 'center' },
+  subtitle: { color: colors.textSecondary, fontSize: 18, lineHeight: 25, textAlign: 'center' },
   formCard: { gap: 11, padding: 18, borderRadius: 22, backgroundColor: colors.surface, elevation: 2, shadowColor: colors.primary, shadowOpacity: 0.08, shadowRadius: 14, shadowOffset: { width: 0, height: 5 } },
   label: { color: colors.text, fontSize: 18, fontWeight: '700', marginTop: 2 },
   field: { minHeight: 58, paddingHorizontal: 14, borderWidth: 1.5, borderColor: colors.backgroundSecondary, borderRadius: 14, backgroundColor: colors.surface, color: colors.text, fontSize: 17 },
