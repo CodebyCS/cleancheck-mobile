@@ -250,7 +250,6 @@ export default function TaskExecutionWorkflow({ taskId, userId, authenticatedFet
   return (
     <View style={styles.card}>
       <Text style={styles.title}>Checklist e provas</Text>
-      <Text style={styles.copy}>A checklist e o progresso são carregados e guardados pela API para esta tarefa.</Text>
       <Text style={styles.section}>{taskType === 'checkin_inspection' ? 'Prova da inspeção' : 'Antes da limpeza'}</Text>
       <TaskEvidenceUploader taskId={taskId} authenticatedFetch={authenticatedFetch} phaseLabel={taskType === 'checkin_inspection' ? 'Prova da inspeção' : 'Prova anterior'} disabled={executionPending || executionSaved} onUploaded={(evidence) => {
         setBeforeEvidence((current) => current.includes(evidence.id) ? current : [...current, evidence.id])
@@ -292,7 +291,6 @@ export default function TaskExecutionWorkflow({ taskId, userId, authenticatedFet
 
       {checkoutCleaning && <>
         <Text style={styles.section}>Depois da limpeza · vistoria de saída</Text>
-        <Text style={styles.copy}>A API só aceita este registo a partir da hora prevista de check-out e permite uma vistoria por tarefa.</Text>
         <TaskEvidenceUploader taskId={taskId} authenticatedFetch={authenticatedFetch} phaseLabel="Prova posterior" disabled={checkoutPending || savedCheckoutInspection !== null} onUploaded={(evidence) => {
           setAfterEvidence((current) => current.includes(evidence.id) ? current : [...current, evidence.id])
         }} />
