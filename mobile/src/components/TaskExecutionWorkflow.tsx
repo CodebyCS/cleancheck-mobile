@@ -16,6 +16,7 @@ import {
   type TaskChecklist,
   type TaskChecklistItem,
   type TaskExecutionSubmission,
+  type TaskExecutionRecord,
 } from '../services/tasks'
 import {
   getPendingTaskExecution,
@@ -26,13 +27,13 @@ import {
   type TaskExecutionKind,
 } from '../services/pendingTaskExecutions'
 
-type Props = { taskId: number; userId: number | string; authenticatedFetch: AuthenticatedFetch; taskStatus: string; taskType: string; checkoutCleaning: boolean }
+type Props = { taskId: number; userId: number | string; authenticatedFetch: AuthenticatedFetch; taskStatus: string; taskType: string; checkoutCleaning: boolean; onCorrectionConfirmed?: () => void }
 
 function makeSubmission(responses: TaskExecutionSubmission['responses'], observations: string | null, evidenceIds: number[]): TaskExecutionSubmission {
   return { idempotency_key: createIdempotencyKey(), responses, observations, evidence_ids: evidenceIds }
 }
 
-export default function TaskExecutionWorkflow({ taskId, userId, authenticatedFetch, taskStatus, taskType, checkoutCleaning }: Props) {
+export default function TaskExecutionWorkflow({ taskId, userId, authenticatedFetch, taskStatus, taskType, checkoutCleaning, onCorrectionConfirmed }: Props) {
   const [checklist, setChecklist] = useState<TaskChecklist | null>(null)
   const [checklistLoading, setChecklistLoading] = useState(true)
   const [checklistError, setChecklistError] = useState('')
@@ -44,6 +45,9 @@ export default function TaskExecutionWorkflow({ taskId, userId, authenticatedFet
   const [pending, setPending] = useState<Partial<Record<TaskExecutionKind, PendingTaskExecution>>>({})
   const [savedCheckoutInspection, setSavedCheckoutInspection] = useState<number | null>(null)
   const [savedExecutionId, setSavedExecutionId] = useState<number | null>(null)
+  const [latestExecution, setLatestExecution] = useState<TaskExecutionRecord | null>(null)
+  const [refreshVersion, setRefreshVersion] = useState(0)
+  const [correctionResponses, setCorrectionResponses] = useState<TaskExecutionSubmission['responses']>([])
   const [loading, setLoading] = useState(true)
   const [executionStatusKnown, setExecutionStatusKnown] = useState(false)
   const [checkoutStatusKnown, setCheckoutStatusKnown] = useState(false)
@@ -94,12 +98,24 @@ export default function TaskExecutionWorkflow({ taskId, userId, authenticatedFet
       // retry and report a lookup problem instead of a local recovery failure.
       void reconcilePendingTaskExecution(
         execution ?? undefined,
-        async () => (await listMyTaskExecutions(taskId, authenticatedFetch))[0] ?? null,
+        async () => {
+          const records = await listMyTaskExecutions(taskId, authenticatedFetch)
+          const latest = records[0] ?? null
+          if (mounted) setLatestExecution(latest)
+          return records.find((record) => record.idempotency_key === execution?.submission.idempotency_key) ?? latest
+        },
         (record) => record.idempotency_key,
       ).then(async (result) => {
         if (!mounted) return
         setExecutionStatusKnown(!result.error)
         if (result.confirmed) setSavedExecutionId(result.confirmed.id)
+        if (taskStatus === 'rejected' && !execution) {
+          setObservations(result.confirmed?.rejection ? result.confirmed.observations ?? '' : '')
+          setBeforeEvidence([])
+          setCorrectionResponses(result.confirmed?.rejection ? result.confirmed.responses : [])
+        } else if (execution) {
+          setCorrectionResponses(execution.submission.responses)
+        }
         if (execution && result.confirmed?.idempotency_key === execution.submission.idempotency_key) {
           await removePendingTaskExecution(taskId, userId, 'execution').catch(() => undefined)
           if (!mounted) return
@@ -136,7 +152,7 @@ export default function TaskExecutionWorkflow({ taskId, userId, authenticatedFet
 
     void recover()
     return () => { mounted = false }
-  }, [taskId, userId, checkoutCleaning, authenticatedFetch])
+  }, [taskId, userId, checkoutCleaning, authenticatedFetch, refreshVersion, taskStatus])
 
   useEffect(() => {
     let mounted = true
@@ -211,8 +227,12 @@ export default function TaskExecutionWorkflow({ taskId, userId, authenticatedFet
       let saved = pending[kind]
       if (!saved) {
         const submission = kind === 'execution'
-          ? makeSubmission([], observations.trim() || null, beforeEvidence)
+          ? makeSubmission(isRejected ? correctionResponses : [], observations.trim() || null, beforeEvidence)
           : makeSubmission([], null, afterEvidence)
+        if (kind === 'execution' && isRejected) {
+          if (!rejectedExecution) return
+          submission.correction_of_execution_id = rejectedExecution.id
+        }
         saved = { taskId, userId, kind, submission }
         await savePendingTaskExecution(saved)
         setPending((current) => ({ ...current, [kind]: saved }))
@@ -223,7 +243,11 @@ export default function TaskExecutionWorkflow({ taskId, userId, authenticatedFet
       await removePendingTaskExecution(taskId, userId, kind)
       setPending((current) => ({ ...current, [kind]: undefined }))
       if (kind === 'checkout-inspection') setSavedCheckoutInspection(result.record.id)
-      else setSavedExecutionId(result.record.id)
+      else {
+        setSavedExecutionId(result.record.id)
+        setLatestExecution(result.record)
+        if (saved.submission.correction_of_execution_id !== undefined) onCorrectionConfirmed?.()
+      }
     } catch (sendError) {
       if (kind === 'execution' && sendError instanceof TaskExecutionError && sendError.code === 'VALIDATION') {
         try {
@@ -241,11 +265,72 @@ export default function TaskExecutionWorkflow({ taskId, userId, authenticatedFet
     }
   }
 
+  const isRejected = taskStatus === 'rejected'
+  const rejectedExecution = latestExecution?.rejection ? latestExecution : null
+  const correctionPending = pending.execution?.submission.correction_of_execution_id !== undefined
   const executionPending = Boolean(pending.execution)
   const checkoutPending = Boolean(pending['checkout-inspection'])
   const executionSaved = savedExecutionId !== null && !executionPending
 
   if (loading) return <View style={styles.card}><ActivityIndicator color={colors.primary} /><Text style={styles.copy}>A recuperar envios pendentes...</Text></View>
+
+  if (isRejected) {
+    const canEdit = Boolean(rejectedExecution) && executionStatusKnown
+      && !executionPending && !recoveryUnavailable && sending === null
+    const canSend = canEdit || (correctionPending && !recoveryUnavailable && sending === null)
+
+    return (
+      <View style={styles.card}>
+        <Text style={styles.title}>Corrigir execução</Text>
+        {rejectedExecution?.rejection && (
+          <View style={styles.pending}>
+            <Text style={styles.section}>Motivo da rejeição</Text>
+            <Text style={styles.copy}>{rejectedExecution.rejection.reason}</Text>
+          </View>
+        )}
+        {!rejectedExecution && executionStatusKnown && latestExecution?.correction_of_execution_id != null && (
+          <Text style={styles.success}>Correção confirmada.</Text>
+        )}
+        {!rejectedExecution && executionStatusKnown && latestExecution?.correction_of_execution_id == null && (
+          <Text style={styles.copy}>Não foi encontrada uma execução rejeitada para corrigir.</Text>
+        )}
+        {executionPending && !correctionPending && (
+          <Text style={styles.pending}>Há um envio anterior por confirmar. Atualiza a consulta antes de corrigir.</Text>
+        )}
+        {(canEdit || correctionPending) && (
+          <>
+            {correctionResponses.map(({ key, value }) => (
+              typeof value === 'boolean' ? (
+                <Pressable key={key} accessibilityRole="checkbox" accessibilityState={{ checked: value, disabled: !canEdit }} disabled={!canEdit} style={styles.checkRow} onPress={() => setCorrectionResponses((current) => current.map((item) => item.key === key ? { ...item, value: !value } : item))}>
+                  <Text style={styles.checkbox}>{value ? '☑' : '☐'}</Text>
+                  <Text style={styles.item}>{key}</Text>
+                </Pressable>
+              ) : (
+                <View key={key}>
+                  <Text style={styles.copy}>{key}</Text>
+                  <TextInput accessibilityLabel={key} value={value == null ? '' : String(value)} maxLength={2000} editable={canEdit} style={styles.input} onChangeText={(text) => setCorrectionResponses((current) => current.map((item) => item.key === key ? { ...item, value: text } : item))} />
+                </View>
+              )
+            ))}
+            <TextInput accessibilityLabel="Observações da correção" value={observations} onChangeText={setObservations} editable={canEdit} maxLength={5000} multiline placeholder="Explica o que foi corrigido" style={styles.input} />
+            <TaskEvidenceUploader taskId={taskId} authenticatedFetch={authenticatedFetch} phaseLabel="Provas da correção" disabled={!canEdit} onUploaded={(evidence) => {
+              setBeforeEvidence((current) => current.includes(evidence.id) ? current : [...current, evidence.id])
+            }} />
+            {beforeEvidence.length > 0 && <Text style={styles.copy}>{beforeEvidence.length} provas a associar.</Text>}
+            <Pressable accessibilityRole="button" disabled={!canSend} onPress={() => void send('execution')} style={[styles.button, !canSend && styles.disabled]}>
+              <Text style={styles.buttonText}>{sending === 'execution' ? 'A enviar...' : correctionPending ? 'Tentar novamente' : 'Reenviar correção'}</Text>
+            </Pressable>
+          </>
+        )}
+        {error !== '' && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
+        {(!executionStatusKnown || !rejectedExecution || (executionPending && !correctionPending)) && sending === null && (
+          <Pressable accessibilityRole="button" onPress={() => setRefreshVersion((version) => version + 1)} style={styles.retryButton}>
+            <Text style={styles.retryText}>Atualizar execução</Text>
+          </Pressable>
+        )}
+      </View>
+    )
+  }
 
   return (
     <View style={styles.card}>

@@ -275,7 +275,7 @@ export default function TaskDetailScreen({ task, onBack, backLabel = 'Minhas Tar
         </>
       )}
 
-      {currentTask.status === 'completed' && ['checkout_cleaning', 'checkin_inspection'].includes(currentTask.type) && (
+      {['completed', 'rejected'].includes(currentTask.status) && ['checkout_cleaning', 'checkin_inspection'].includes(currentTask.type) && (
         <TaskExecutionWorkflow
           taskId={currentTask.id}
           userId={session?.user.id ?? ''}
@@ -283,6 +283,9 @@ export default function TaskDetailScreen({ task, onBack, backLabel = 'Minhas Tar
           taskStatus={currentTask.status}
           taskType={currentTask.type}
           checkoutCleaning={currentTask.type === 'checkout_cleaning'}
+          onCorrectionConfirmed={() => {
+            void getMyTask(currentTask.id, authenticatedFetch).then(setCurrentTask).catch(() => undefined)
+          }}
         />
       )}
 
