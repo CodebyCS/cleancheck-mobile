@@ -281,9 +281,12 @@ export type TaskExecutionSubmission = {
   responses: TaskExecutionResponse[];
   observations: string | null;
   evidence_ids: number[];
+  correction_of_execution_id?: number;
 };
 
-export type TaskExecutionRecord = TaskExecutionSubmission & {
+export type TaskExecutionRecord = Omit<TaskExecutionSubmission, 'correction_of_execution_id'> & {
+  correction_of_execution_id?: number | null;
+  rejection?: { reason: string; rejected_at: string | null } | null;
   id: number;
   task_id: number;
   user_id: number;
@@ -471,6 +474,7 @@ function isTaskExecutionRecord(value: unknown, taskId: number, key: string): val
   return Number.isInteger(value.id) && value.task_id === taskId
     && typeof value.user_id === 'number' && value.idempotency_key === key
     && Array.isArray(value.responses) && Array.isArray(value.evidence_ids)
+    && (value.rejection == null || (isRecord(value.rejection) && typeof value.rejection.reason === 'string'))
     && (value.send_state === undefined || value.send_state === 'confirmed');
 }
 
@@ -593,6 +597,7 @@ export function taskStatusLabel(status: string): string {
   if (status === 'pending') return 'PENDENTE';
   if (status === 'in_progress') return 'EM CURSO';
   if (status === 'completed') return 'CONCLUÍDA';
+  if (status === 'rejected') return 'REJEITADA';
   if (status === 'cancelled') return 'CANCELADA';
   return status.toUpperCase();
 }
